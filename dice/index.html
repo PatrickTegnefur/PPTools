@@ -1,406 +1,201 @@
 <!DOCTYPE html>
-<html lang="sv" data-theme="light">
+<!--
+  Tärning — PT Design 2.0 (profil AD)
+  Färger, typsnitt, banner, ljust/mörkt tema och projektorläge kommer från
+  https://patricktegnefur.github.io/brand/pt.css och pt.js.
+  Här finns bara verktygets egen layout och logik.
+-->
+<html lang="sv" data-profil="ad">
 <head>
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tärning</title>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      /* ─── PT Ljus — hämtat rakt av från brand.md ─── */
-      --bg:        #f6f4ff;
-      --surface:   #ffffff;
-      --surface2:  #eae6ff;
-      --border:    #ccc5f0;
-      --text:      #100e28;
-      --muted:     #585078;
+      /* Tärningarnas färger: tärning 1 rosa, tärning 2 teal (skolans färger).
+         Siffror och kanter i bläck, så att de syns lika bra i ljust och mörkt tema. */
+      --t1: var(--rosa);
+      --t2: var(--teal);
+      --t1-text: var(--ak9-ink);
+      --t2-text: var(--ak7-ink);
+      --blak: #100e28;
 
-      --accent:    #306BF0;
-      --accent2:   #EC6095;
-      --ak7:       #66C7C2;
-      --ak8:       #F4A261;
-      --ak9:       #EC6095;
-
-      --gradient:  linear-gradient(120deg, #66C7C2 0%, #F4A261 50%, #EC6095 100%);
-      --shadow:    rgba(48, 107, 240, 0.12);
-
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-
-      /* Mörkt läge — samma familj av kulörer, mörkare ytor */
-      --bg-dark:      #0f0e22;
-      --surface-dark: #1c1a3a;
-      --surface2-dark:#262452;
-      --border-dark:  #3a3768;
-      --text-dark:    #f2f0ff;
-      --muted-dark:   #a39cc9;
-
-      --die1-ink:    var(--accent2);
-      --die1-shadow: rgba(236, 96, 149, .28);
-      --die1-glow:   rgba(236, 96, 149, .7);
-
-      --die2-ink:    var(--ak7);
-      --die2-shadow: rgba(102, 199, 194, .3);
-      --die2-glow:   rgba(102, 199, 194, .7);
+      --die1-shadow: color-mix(in srgb, var(--t1) 30%, transparent);
+      --die1-glow:   color-mix(in srgb, var(--t1) 70%, transparent);
+      --die2-shadow: color-mix(in srgb, var(--t2) 30%, transparent);
+      --die2-glow:   color-mix(in srgb, var(--t2) 70%, transparent);
 
       --die-size: 150px;
       --coin-thickness: 15px;
+      --knapp: 44px;
     }
+    /* I profilen PT Purple blir tärning 1 lila */
+    :root[data-profil="pt-purple"] { --t1: var(--lila); --t1-text: var(--accent-ink); }
 
-    html[data-theme="dark"] body { background: var(--bg-dark); color: var(--text-dark); }
-    html[data-theme="dark"] .panel > summary,
-    html[data-theme="dark"] .panel-body { background: var(--surface-dark); border-color: var(--border-dark); }
-    html[data-theme="dark"] select,
-    html[data-theme="dark"] .num-input { background: var(--surface-dark); border-color: var(--border-dark); color: var(--text-dark); }
-    html[data-theme="dark"] .control-label,
-    html[data-theme="dark"] .hist-label,
-    html[data-theme="dark"] .toggle-wrap,
-    html[data-theme="dark"] .freq-total,
-    html[data-theme="dark"] .freq-label,
-    html[data-theme="dark"] .freq-count { color: var(--muted-dark); }
-    html[data-theme="dark"] .hist-section,
-    html[data-theme="dark"] .freq-header { border-color: var(--border-dark); }
-    html[data-theme="dark"] .toggle-track { background: var(--surface2-dark); border-color: var(--border-dark); }
-    html[data-theme="dark"] .hist-chip,
-    html[data-theme="dark"] .freq-track,
-    html[data-theme="dark"] .batch-btn,
-    html[data-theme="dark"] .freq-reset { background: var(--surface2-dark); border-color: var(--border-dark); color: var(--text-dark); }
+    /* Tärningarnas sidor: basfärgen och något ljusare toner ger 3D-känsla när tärningen snurrar */
+    #scene1 .face.front  { background: var(--t1); }
+    #scene1 .face.top    { background: color-mix(in srgb, var(--t1) 80%, #fff); }
+    #scene1 .face.right  { background: color-mix(in srgb, var(--t1) 90%, #fff); }
+    #scene1 .face.left   { background: color-mix(in srgb, var(--t1) 85%, #fff); }
+    #scene1 .face.back   { background: color-mix(in srgb, var(--t1) 92%, #fff); }
+    #scene1 .face.bottom { background: color-mix(in srgb, var(--t1) 75%, #fff); }
+    #scene2 .face.front  { background: var(--t2); }
+    #scene2 .face.top    { background: color-mix(in srgb, var(--t2) 80%, #fff); }
+    #scene2 .face.right  { background: color-mix(in srgb, var(--t2) 90%, #fff); }
+    #scene2 .face.left   { background: color-mix(in srgb, var(--t2) 85%, #fff); }
+    #scene2 .face.back   { background: color-mix(in srgb, var(--t2) 92%, #fff); }
+    #scene2 .face.bottom { background: color-mix(in srgb, var(--t2) 75%, #fff); }
 
-    /* Tärningarnas sidor: fyllda kulörer + vit siffra, oavsett tema —
-       samma tydliga kontrast i både ljust och mörkt läge. */
-    #scene1 .face.front  { background: #f17ba6; }
-    #scene1 .face.top    { background: #f492b7; }
-    #scene1 .face.right  { background: #EC6095; }
-    #scene1 .face.left   { background: #d8558a; }
-    #scene1 .face.back   { background: #c04a79; }
-    #scene1 .face.bottom { background: #a83f68; }
-
-    #scene2 .face.front  { background: #85d4cf; }
-    #scene2 .face.top    { background: #9adcd8; }
-    #scene2 .face.right  { background: #66C7C2; }
-    #scene2 .face.left   { background: #55b0ab; }
-    #scene2 .face.back   { background: #479c98; }
-    #scene2 .face.bottom { background: #3a8884; }
-
-    .face-value { color: #ffffff; }
-
-    /* ── Mynt: samma princip — fyllda kulörer + vit text i båda teman. ── */
-    #coinScene1 .coin-face.heads { background: #f17ba6; }
-    #coinScene1 .coin-face.tails { background: #c04a79; }
-    #coinScene2 .coin-face.heads { background: #85d4cf; }
-    #coinScene2 .coin-face.tails { background: #479c98; }
-    .coin-label { color: #ffffff; }
-
-    /* Myntkanten (tjockleken) — mörkaste tonen av respektive myntfärg,
-       ger en tydlig "rand" runt myntet oavsett tema. */
-    #coinScene1 .coin-rim-seg { background: #a83f68; }
-    #coinScene2 .coin-rim-seg { background: #3a8884; }
-
-    body {
-      font-family: 'Montserrat', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      transition: background .25s, color .25s;
-    }
-
-    /* ── Toppbanner — PT Ljus signaturgradient, alltid synlig ── */
-    .topbar {
-      position: sticky;
-      top: 0;
-      height: 64px;
-      background: var(--gradient);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 20px;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.18);
-      z-index: 100;
-    }
-    .topbar .logo {
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 700;
-      font-size: 1.2rem;
-      color: #ffffff;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-    }
-    .banner-actions { display: flex; gap: 10px; }
-    .icon-btn {
-      width: 38px; height: 38px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(255,255,255,.5);
-      background: rgba(255,255,255,.15);
-      color: #ffffff;
-      font-size: 1.05rem;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer;
-      transition: background .15s;
-    }
-    .icon-btn:hover { background: rgba(255,255,255,.28); }
+    #coinScene1 .coin-face.heads { background: color-mix(in srgb, var(--t1) 82%, #fff); }
+    #coinScene1 .coin-face.tails { background: var(--t1); }
+    #coinScene2 .coin-face.heads { background: color-mix(in srgb, var(--t2) 82%, #fff); }
+    #coinScene2 .coin-face.tails { background: var(--t2); }
+    #coinScene1 .coin-rim-seg { background: color-mix(in srgb, var(--t1) 70%, #000); }
+    #coinScene2 .coin-rim-seg { background: color-mix(in srgb, var(--t2) 70%, #000); }
 
     body.present-mode .hide-in-present { display: none !important; }
 
-    /* ─── Layout: liten diskret verktygsrad + scen ─── */
-    .main { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5.5rem 1.5rem 2.5rem; }
-    /* Grid med symmetriska sidokolumner (samma bredd som verktygsraden på
-       en osynlig spegel-kolumn till höger) — det gör att scenen hamnar
-       exakt i mitten av samma bredd som panelraden under, så tärningarnas
-       och panelernas mittpunkter alltid linjerar upp mot varandra. */
+    /* ─── Layout: verktygsrad till vänster, scen i mitten ─── */
+    .main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 4.5rem 1.5rem 2.5rem; }
     .layout {
       display: grid;
-      grid-template-columns: 38px 1fr 38px;
+      grid-template-columns: var(--knapp) 1fr var(--knapp);
       align-items: start;
       gap: 1.5rem;
       width: 100%;
       max-width: 860px;
     }
+    .toolbar { display: flex; flex-direction: column; gap: 12px; }
 
-    .toolbar {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      flex-shrink: 0;
-    }
-
-    .panel { position: relative; }
-    .panel > summary {
-      width: 38px; height: 38px;
+    /* Runda verktygsknappar */
+    .verktyg {
+      width: var(--knapp); height: var(--knapp);
       border-radius: 50%;
       background: var(--surface);
       border: 1.5px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
+      color: var(--text);
+      display: grid; place-items: center;
       cursor: pointer;
       list-style: none;
-      font-size: 1.05rem;
-      box-shadow: 0 2px 8px var(--shadow);
-      transition: background .15s, border-color .25s;
+      transition: border-color .15s, background .15s;
     }
-    .panel > summary::-webkit-details-marker { display: none; }
-    .panel[open] > summary { border-color: var(--accent); }
+    .verktyg svg { width: 20px; height: 20px; }
+    .verktyg:hover { border-color: var(--accent); }
+    .verktyg[aria-pressed="true"] { border-color: var(--accent); background: var(--surface2); color: var(--accent-ink); }
+    .verktyg--kasta { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .verktyg--kasta:hover { filter: brightness(1.08); }
+    .verktyg--kasta:active { transform: scale(.94); }
+    .verktyg--kasta:disabled { opacity: .45; cursor: not-allowed; }
 
+    .panel { position: relative; }
+    .panel > summary::-webkit-details-marker { display: none; }
+    .panel[open] > summary { border-color: var(--accent); background: var(--surface2); }
     .panel-body {
       position: absolute;
       top: calc(100% + 8px);
       left: 0;
       z-index: 30;
-      width: 220px;
+      width: 250px;
       max-width: 82vw;
       background: var(--surface);
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      box-shadow: 0 8px 28px var(--shadow);
+      box-shadow: 0 8px 28px var(--shadow-color, rgba(0,0,0,.1));
       padding: 16px 18px;
       display: flex;
       flex-direction: column;
       gap: 1.1rem;
-      transition: background .25s, border-color .25s;
     }
-    .hist-section { border-top: 1px solid var(--border); padding-top: .9rem; }
-    /* Historik och frekvens är nu dockade paneler under scenen istället
-       för flytande popovers, så de aldrig krockar med varandra. */
-    .toggle-icon-btn {
-      width: 38px; height: 38px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer;
-      font-size: 1.05rem;
-      box-shadow: 0 2px 8px var(--shadow);
-      transition: border-color .2s, background .15s;
-    }
-    .toggle-icon-btn.active { border-color: var(--accent); }
-    html[data-theme="dark"] .toggle-icon-btn { background: var(--surface-dark); border-color: var(--border-dark); }
 
-    /* Historik/frekvens-raden glider in underifrån istället för att bara
-       poppa upp — och ligger på en egen rad under scenen (grid-rows-tricket
-       animerar höjden utan att vi behöver känna till innehållets storlek). */
-    .lower-panels-wrap {
-      display: grid;
-      grid-template-rows: 0fr;
-      width: 100%;
-      transition: grid-template-rows .35s ease;
-    }
-    .lower-panels-wrap.visible { grid-template-rows: 1fr; }
-    .lower-panels-wrap > .lower-panels-inner { overflow: hidden; min-height: 0; }
-
-    .lower-panels {
-      display: flex;
-      gap: 18px;
-      justify-content: center;
-      flex-wrap: wrap;
-      width: 100%;
-      max-width: 860px;
-      margin: 0 auto;
-      padding-top: 2rem;
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity .3s ease, transform .35s ease;
-    }
-    .lower-panels-wrap.visible .lower-panels { opacity: 1; transform: translateY(0); }
-    .lower-panel {
-      flex: 1 1 220px;
-      max-width: 320px;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: 0 8px 28px var(--shadow);
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 1.1rem;
-      transition: background .25s, border-color .25s;
-    }
-    html[data-theme="dark"] .lower-panel { background: var(--surface-dark); border-color: var(--border-dark); }
-
-    .roll-icon-btn {
-      width: 38px; height: 38px;
-      border-radius: 50%;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-size: 1.05rem;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 2px 10px var(--shadow);
-      transition: background .15s, transform .1s;
-    }
-    .roll-icon-btn:hover { background: #1f58d4; }
-    .roll-icon-btn:active { transform: scale(.92); }
-    .roll-icon-btn:disabled { opacity: .45; cursor: not-allowed; }
-
-    /* Snabbväxlare för antal föremål (1/2) — egen liten kontroll utanför
-       inställningarna, för att slippa öppna panelen varje gång. */
+    /* Antal: 1 eller 2 */
     .segmented {
-      display: flex;
+      display: flex; flex-direction: column;
+      width: var(--knapp);
       border: 1.5px solid var(--border);
-      border-radius: 19px;
+      border-radius: calc(var(--knapp) / 2);
       background: var(--surface);
-      box-shadow: 0 2px 8px var(--shadow);
       overflow: hidden;
     }
     .seg-btn {
-      width: 19px; height: 38px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: 'Montserrat', sans-serif;
-      font-size: .78rem; font-weight: 700;
-      cursor: pointer;
-      transition: background .15s, color .15s;
+      height: 36px; border: none; background: transparent;
+      color: var(--muted); font: 700 .95rem var(--font-head); cursor: pointer;
     }
-    .seg-btn.active { background: var(--accent); color: #fff; }
-    html[data-theme="dark"] .segmented { background: var(--surface-dark); border-color: var(--border-dark); }
-    html[data-theme="dark"] .seg-btn { color: var(--muted-dark); }
+    .seg-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 
+    /* Inställningar */
     .control-group { display: flex; flex-direction: column; gap: .45rem; }
-    .control-label, .hist-label { font-size: .78rem; font-weight: 700; color: var(--muted); }
-    .hist-label { display: block; margin-bottom: 8px; }
-
+    .control-label, .hist-label { font-size: .85rem; font-weight: var(--fw-bold); color: var(--muted); }
+    .hist-label { display: block; }
     select, .num-input {
-      font-family: 'Montserrat', sans-serif;
-      font-size: .88rem;
-      font-weight: 600;
-      color: var(--text);
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 7px 10px;
-      cursor: pointer;
-      width: 100%;
+      font: inherit; font-size: .95rem;
+      color: var(--text); background: var(--surface);
+      border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      padding: 7px 10px; width: 100%; cursor: pointer;
     }
     .num-input { cursor: text; }
-    select:focus, .num-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
     .num-input.hidden { display: none; }
+    .val { display: flex; gap: 6px; }
+    .val button {
+      flex: 1; padding: 7px 8px;
+      font: inherit; font-size: .9rem;
+      border: 1.5px solid var(--border); border-radius: var(--radius-pill);
+      background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .val button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: var(--fw-bold); }
 
-    .toggle-wrap {
-      display: flex; align-items: center; gap: .55rem;
-      font-size: .82rem; color: var(--muted); font-weight: 500;
+    /* Historik och frekvens, dockade under scenen */
+    .lower-panels-wrap { display: grid; grid-template-rows: 0fr; width: 100%; transition: grid-template-rows .35s ease; }
+    .lower-panels-wrap.visible { grid-template-rows: 1fr; }
+    .lower-panels-wrap > .lower-panels-inner { overflow: hidden; min-height: 0; }
+    .lower-panels {
+      display: flex; gap: 18px; justify-content: center; flex-wrap: wrap;
+      width: 100%; max-width: 860px; margin: 0 auto; padding-top: 2rem;
+      opacity: 0; transform: translateY(18px); transition: opacity .3s ease, transform .35s ease;
     }
-    .toggle-wrap span { transition: color .2s; }
-    .toggle-wrap span.active { color: var(--accent); font-weight: 700; }
-
-    .toggle { position: relative; width: 46px; height: 25px; flex-shrink: 0; }
-    .toggle input { opacity: 0; width: 0; height: 0; }
-    .toggle-track {
-      position: absolute; inset: 0;
-      background: var(--surface2); border: 2px solid var(--border);
-      border-radius: 99px; cursor: pointer;
-      transition: background .25s, border-color .25s;
+    .lower-panels-wrap.visible .lower-panels { opacity: 1; transform: translateY(0); }
+    .lower-panel {
+      flex: 1 1 240px; max-width: 340px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 16px 18px; display: flex; flex-direction: column; gap: 1rem;
     }
-    .toggle input:checked ~ .toggle-track { background: var(--accent); border-color: var(--accent); }
-    .toggle-thumb {
-      position: absolute; top: 2.5px; left: 2.5px;
-      width: 16px; height: 16px; border-radius: 50%;
-      background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2);
-      transition: transform .25s cubic-bezier(.34,1.56,.64,1);
-      pointer-events: none;
-    }
-    .toggle input:checked ~ .toggle-track .toggle-thumb { transform: translateX(21px); }
 
     .history { display: flex; gap: 6px; flex-wrap: wrap; }
     .hist-chip {
-      min-width: 30px; height: 30px; padding: 0 6px; border-radius: var(--radius-sm);
+      min-width: 34px; height: 34px; padding: 0 8px; border-radius: var(--radius-sm);
       background: var(--surface2); border: 1px solid var(--border);
       display: flex; align-items: center; justify-content: center;
-      font-family: 'Montserrat', sans-serif; font-size: .82rem; font-weight: 800; color: var(--accent);
+      font: 800 .95rem var(--font-head); color: var(--text);
       animation: popIn .25s cubic-bezier(.34,1.56,.64,1);
     }
-    @keyframes popIn { from { transform:scale(0);opacity:0; } to { transform:scale(1);opacity:1; } }
+    @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-    /* ── Frekvenspanel ── */
-    .freq-header {
-      display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid var(--border); padding-bottom: .8rem;
-    }
-    .freq-total { font-size: .78rem; font-weight: 700; color: var(--muted); }
-    .freq-reset {
-      font-family: 'Montserrat', sans-serif;
-      font-size: .72rem; font-weight: 700;
-      background: var(--surface2); color: var(--accent);
-      border: 1px solid var(--border); border-radius: var(--radius-sm);
-      padding: 5px 9px; cursor: pointer;
-    }
-    .batch-row { display: flex; gap: 6px; }
-    .batch-btn {
-      flex: 1;
-      font-family: 'Montserrat', sans-serif;
-      font-size: .8rem; font-weight: 700;
-      background: var(--surface2); color: var(--accent);
+    .freq-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: .8rem; }
+    .freq-total { font-size: .9rem; font-weight: var(--fw-bold); color: var(--muted); }
+    .liten-knapp {
+      font: inherit; font-size: .85rem; font-weight: var(--fw-bold);
+      background: var(--surface2); color: var(--accent-ink);
       border: 1.5px solid var(--border); border-radius: var(--radius-sm);
-      padding: 7px 0; cursor: pointer;
-      transition: border-color .15s;
+      padding: 6px 10px; cursor: pointer;
     }
-    .batch-btn:hover { border-color: var(--accent); }
-    .freq-chart {
-      display: flex; flex-direction: column; gap: 5px;
-      max-height: 220px; overflow-y: auto; padding-right: 2px;
-    }
+    .liten-knapp:hover { border-color: var(--accent); }
+    .batch-row { display: flex; gap: 6px; }
+    .batch-row .liten-knapp { flex: 1; }
+    .freq-chart { display: flex; flex-direction: column; gap: 5px; max-height: 240px; overflow-y: auto; padding-right: 2px; }
     .freq-row { display: flex; align-items: center; gap: 8px; }
-    .freq-label { min-width: 46px; font-size: .74rem; font-weight: 700; color: var(--muted); text-align: right; }
-    .freq-track {
-      flex: 1; height: 14px; border-radius: 7px;
-      background: var(--surface2); border: 1px solid var(--border);
-      overflow: hidden;
-    }
+    .freq-label { min-width: 46px; font-size: .85rem; font-weight: var(--fw-bold); color: var(--text); text-align: right; }
+    .freq-track { flex: 1; height: 14px; border-radius: 7px; background: var(--surface2); border: 1px solid var(--border); overflow: hidden; }
     .freq-fill { height: 100%; background: var(--accent); border-radius: 7px; min-width: 2px; transition: width .3s; }
-    .freq-count { width: 62px; font-size: .72rem; color: var(--muted); }
+    .freq-count { width: 70px; font-size: .8rem; color: var(--muted); }
 
-    /* ─── Scen (bara tärningarna/mynten — inga siffror runtomkring) ─── */
-    .stage {
-      flex: 1;
-      min-width: 280px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
+    /* ─── Scen ─── */
+    .stage { flex: 1; min-width: 280px; display: flex; flex-direction: column; align-items: center; }
     .mode-group { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; }
-
     .scene {
       width: calc(var(--die-size) + 24px);
       height: calc(var(--die-size) + 24px);
@@ -413,111 +208,66 @@
     #scene1, #coinScene1 { filter: drop-shadow(0 16px 32px var(--die1-shadow)); }
     #scene2, #coinScene2 { filter: drop-shadow(0 16px 32px var(--die2-shadow)); }
 
-    .cube {
-      width: var(--die-size);
-      height: var(--die-size);
-      margin: 12px;
-      position: relative;
-      transform-style: preserve-3d;
-      transform: rotateX(-25deg) rotateY(30deg);
-    }
-
+    .cube { width: var(--die-size); height: var(--die-size); margin: 12px; position: relative; transform-style: preserve-3d; transform: rotateX(-25deg) rotateY(30deg); }
     .face {
-      position: absolute;
-      width: var(--die-size);
-      height: var(--die-size);
-      border: 2.5px solid var(--border);
-      border-radius: var(--radius-lg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
+      position: absolute; width: var(--die-size); height: var(--die-size);
+      border: 2.5px solid var(--blak); border-radius: var(--radius-lg);
+      display: flex; align-items: center; justify-content: center;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
     }
-
     .face.front  { transform: translateZ(calc(var(--die-size) / 2)); }
     .face.back   { transform: rotateY(180deg)  translateZ(calc(var(--die-size) / 2)); }
     .face.right  { transform: rotateY( 90deg)  translateZ(calc(var(--die-size) / 2)); }
     .face.left   { transform: rotateY(-90deg)  translateZ(calc(var(--die-size) / 2)); }
     .face.top    { transform: rotateX( 90deg)  translateZ(calc(var(--die-size) / 2)); }
     .face.bottom { transform: rotateX(-90deg)  translateZ(calc(var(--die-size) / 2)); }
-
-    .face-value {
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 800;
-      font-size: calc(var(--die-size) * 0.34);
-      line-height: 1;
-      user-select: none;
-    }
+    .face-value { font: 800 calc(var(--die-size) * 0.34)/1 var(--font-head); color: var(--blak); user-select: none; }
     .face-value.two-digit { font-size: calc(var(--die-size) * 0.24); }
 
-    /* ── Mynt: platt rund "flip"-skiva, roterar runt Y-axeln.
-       Ser realistiskt ut eftersom skivan blir kant-tunn (nästan osynlig)
-       mitt i rotationen — precis som ett riktigt snurrande mynt. ── */
-    .coin {
-      width: var(--die-size);
-      height: var(--die-size);
-      margin: 12px;
-      position: relative;
-      transform-style: preserve-3d;
-      border-radius: 50%;
-    }
+    .coin { width: var(--die-size); height: var(--die-size); margin: 12px; position: relative; transform-style: preserve-3d; border-radius: 50%; }
     .coin-face {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 3px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      box-shadow: inset 0 0 0 6px rgba(255,255,255,.15);
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 2.5px solid var(--blak);
+      display: flex; align-items: center; justify-content: center;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      box-shadow: inset 0 0 0 7px rgba(255,255,255,.25);
     }
     .coin-face.heads { transform: translateZ(calc(var(--coin-thickness) / 2)); }
     .coin-face.tails { transform: rotateY(180deg) translateZ(calc(var(--coin-thickness) / 2)); }
+    .coin-rim-seg { position: absolute; left: 50%; top: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .coin-label { font: 800 calc(var(--die-size) * 0.15) var(--font-head); letter-spacing: .04em; color: var(--blak); user-select: none; }
 
-    /* Myntkant — en ring av smala segment runt Y-axeln som ger myntet
-       en verklig tjocklek, synlig särskilt när det vänder kant-mot-kameran. */
-    .coin-rim-seg {
-      position: absolute;
-      left: 50%; top: 50%;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -1px 0 rgba(0,0,0,.2);
-    }
-
-    .coin-label {
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 800;
-      font-size: calc(var(--die-size) * 0.15);
-      letter-spacing: .04em;
-      user-select: none;
-    }
-
-    @keyframes suspenseGlow1 {
-      from { filter: drop-shadow(0 0 2px var(--die1-shadow)); }
-      to   { filter: drop-shadow(0 0 22px var(--die1-glow)); }
-    }
-    @keyframes suspenseGlow2 {
-      from { filter: drop-shadow(0 0 2px var(--die2-shadow)); }
-      to   { filter: drop-shadow(0 0 22px var(--die2-glow)); }
-    }
+    @keyframes suspenseGlow1 { from { filter: drop-shadow(0 0 2px var(--die1-shadow)); } to { filter: drop-shadow(0 0 22px var(--die1-glow)); } }
+    @keyframes suspenseGlow2 { from { filter: drop-shadow(0 0 2px var(--die2-shadow)); } to { filter: drop-shadow(0 0 22px var(--die2-glow)); } }
     #scene1.suspense-rolling, #coinScene1.suspense-rolling { animation: suspenseGlow1 .55s ease-in-out infinite alternate; }
     #scene2.suspense-rolling, #coinScene2.suspense-rolling { animation: suspenseGlow2 .55s ease-in-out infinite alternate; }
 
     @media (prefers-reduced-motion: reduce) {
       .cube, .coin, .scene { transition: none !important; animation: none !important; }
     }
+    @media (max-width: 520px) {
+      :root { --die-size: 120px; }
+      .layout { grid-template-columns: var(--knapp) 1fr; }
+      .layout > .spegel { display: none; }
+    }
   </style>
 </head>
-<body>
+<body class="pt">
 
-<header class="topbar">
-  <span class="logo">Tärning</span>
-  <div class="banner-actions">
-    <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Växla mörkt/ljust läge" aria-label="Växla mellan mörkt och ljust läge">☀️</button>
-    <button class="icon-btn" id="presentBtn" onclick="togglePresent()" title="Dölj/visa verktygsraden" aria-label="Dölj eller visa verktygsraden">👁️</button>
+<header class="pt-banner">
+  <a class="pt-banner__logo bara-ad" href="https://patricktegnefur.github.io/PPTools/">
+    <img class="bara-ljust" src="https://patricktegnefur.github.io/brand/logos/ad-logo-svart-solid.png" alt="Alfred Dalinskolan">
+    <img class="bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
+  </a>
+  <a class="pt-banner__logo bara-purple" href="https://patricktegnefur.github.io/PPTools/">
+    <img class="pt-ikon" src="https://patricktegnefur.github.io/brand/logos/pt-logo-lila.png" alt=""> PT Verktyg
+  </a>
+  <span class="pt-banner__avdelare" aria-hidden="true"></span>
+  <h1 class="pt-banner__titel">Tärning</h1>
+  <div class="pt-banner__knappar">
+    <button class="pt-ikonknapp" type="button" id="presentBtn" onclick="togglePresent()" aria-pressed="false" title="Dölj verktygsraden" aria-label="Dölj verktygsraden"></button>
+    <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+    <button class="pt-ikonknapp" type="button" data-pt-tema></button>
   </div>
 </header>
 
@@ -525,22 +275,18 @@
   <div class="layout">
     <div class="toolbar hide-in-present">
       <details class="panel" id="settingsPanel">
-        <summary title="Inställningar" aria-label="Öppna inställningar">⚙️</summary>
+        <summary class="verktyg" title="Inställningar" aria-label="Inställningar" data-ikon="installningar"></summary>
         <div class="panel-body">
           <div class="control-group">
-            <span class="control-label">Läge</span>
-            <div class="toggle-wrap">
-              <span id="labelModeDice" class="active">🎲 Tärning</span>
-              <label class="toggle">
-                <input type="checkbox" id="modeToggle" onchange="updateMode(); saveSettings();">
-                <div class="toggle-track"><div class="toggle-thumb"></div></div>
-              </label>
-              <span id="labelModeCoin">🪙 Slant</span>
+            <span class="control-label" id="lblLage">Läge</span>
+            <div class="val" role="group" aria-labelledby="lblLage">
+              <button type="button" id="modeDice" aria-pressed="true" onclick="setMode(false)">Tärning</button>
+              <button type="button" id="modeCoin" aria-pressed="false" onclick="setMode(true)">Slant</button>
             </div>
           </div>
 
           <div class="control-group" id="sidesGroup">
-            <span class="control-label">Antal sidor</span>
+            <label class="control-label" for="sidesSelect">Antal sidor</label>
             <select id="sidesSelect" onchange="onSidesChange(); saveSettings();">
               <option value="4">4 sidor</option>
               <option value="6" selected>6 sidor</option>
@@ -548,96 +294,97 @@
               <option value="10">10 sidor</option>
               <option value="12">12 sidor</option>
               <option value="20">20 sidor</option>
-              <option value="custom">Annat antal…</option>
+              <option value="custom">Annat antal …</option>
             </select>
-            <input type="number" id="customSides" class="num-input hidden" min="2" max="100" value="7" oninput="clampCustomSides(); onSidesChange(); saveSettings();">
+            <input type="number" id="customSides" class="num-input hidden" min="2" max="100" value="7" aria-label="Antal sidor" oninput="clampCustomSides(); onSidesChange(); saveSettings();">
           </div>
 
           <div class="control-group">
-            <span class="control-label">Hastighet</span>
-            <div class="toggle-wrap">
-              <span id="labelSnabb">Snabbt</span>
-              <label class="toggle">
-                <input type="checkbox" id="suspenseToggle" checked onchange="updateSpeedLabel(); saveSettings();">
-                <div class="toggle-track"><div class="toggle-thumb"></div></div>
-              </label>
-              <span id="labelSpanning" class="active">🎭 Spänning</span>
+            <span class="control-label" id="lblFart">Hastighet</span>
+            <div class="val" role="group" aria-labelledby="lblFart">
+              <button type="button" id="speedFast" aria-pressed="false" onclick="setSuspense(false)">Snabbt</button>
+              <button type="button" id="speedSlow" aria-pressed="true" onclick="setSuspense(true)">Spänning</button>
             </div>
           </div>
 
           <div class="control-group">
-            <span class="control-label">Ljud</span>
-            <div class="toggle-wrap">
-              <span id="labelSoundOff" class="active">🔇</span>
-              <label class="toggle">
-                <input type="checkbox" id="soundToggle" onchange="updateSoundLabel(); saveSettings();">
-                <div class="toggle-track"><div class="toggle-thumb"></div></div>
-              </label>
-              <span id="labelSoundOn">🔊</span>
+            <span class="control-label" id="lblLjud">Ljud</span>
+            <div class="val" role="group" aria-labelledby="lblLjud">
+              <button type="button" id="soundOff" aria-pressed="true" onclick="setSound(false)">Av</button>
+              <button type="button" id="soundOn" aria-pressed="false" onclick="setSound(true)">På</button>
             </div>
           </div>
         </div>
       </details>
 
-      <button class="roll-icon-btn" id="rollBtn" onclick="rollAllActive()" title="Kasta tärningen" aria-label="Kasta tärningen">🎲</button>
+      <button type="button" class="verktyg verktyg--kasta" id="rollBtn" onclick="rollAllActive()" title="Kasta tärningen" aria-label="Kasta tärningen"></button>
 
-      <div class="segmented" id="countSegment" title="Antal föremål" role="group" aria-label="Antal föremål">
-        <button class="seg-btn active" data-count="1" onclick="setCount(1)">1</button>
-        <button class="seg-btn" data-count="2" onclick="setCount(2)">2</button>
+      <div class="segmented" id="countSegment" title="Antal tärningar" role="group" aria-label="Antal tärningar">
+        <button type="button" class="seg-btn" data-count="1" aria-pressed="true" onclick="setCount(1)">1</button>
+        <button type="button" class="seg-btn" data-count="2" aria-pressed="false" onclick="setCount(2)">2</button>
       </div>
 
-      <button class="toggle-icon-btn" id="historyToggleBtn" onclick="toggleHistoryDock()" title="Senaste kast" aria-label="Visa/dölj senaste kast">🕓</button>
-
-      <button class="toggle-icon-btn" id="freqToggleBtn" onclick="toggleFreqDock()" title="Frekvens" aria-label="Visa/dölj frekvenstabell">📊</button>
+      <button type="button" class="verktyg" id="historyToggleBtn" onclick="toggleHistoryDock()" aria-pressed="false" title="Senaste kast" aria-label="Visa senaste kast" data-ikon="klocka"></button>
+      <button type="button" class="verktyg" id="freqToggleBtn" onclick="toggleFreqDock()" aria-pressed="false" title="Frekvens" aria-label="Visa frekvenstabell" data-ikon="staplar"></button>
     </div>
 
     <div class="stage">
       <div class="mode-group" id="diceGroup">
-        <div class="scene" id="scene1" onclick="rollDie(0)" title="Slå tärning 1">
-          <div class="cube" id="cube1"></div>
-        </div>
-        <div class="scene die-hidden" id="scene2" onclick="rollDie(1)" title="Slå tärning 2">
-          <div class="cube" id="cube2"></div>
-        </div>
+        <div class="scene" id="scene1" onclick="rollDie(0)" title="Slå tärning 1"><div class="cube" id="cube1"></div></div>
+        <div class="scene die-hidden" id="scene2" onclick="rollDie(1)" title="Slå tärning 2"><div class="cube" id="cube2"></div></div>
       </div>
       <div class="mode-group" id="coinGroup" style="display:none;">
-        <div class="scene" id="coinScene1" onclick="rollCoin(0)" title="Singla mynt 1">
-          <div class="coin" id="coin1"></div>
-        </div>
-        <div class="scene die-hidden" id="coinScene2" onclick="rollCoin(1)" title="Singla mynt 2">
-          <div class="coin" id="coin2"></div>
-        </div>
+        <div class="scene" id="coinScene1" onclick="rollCoin(0)" title="Singla mynt 1"><div class="coin" id="coin1"></div></div>
+        <div class="scene die-hidden" id="coinScene2" onclick="rollCoin(1)" title="Singla mynt 2"><div class="coin" id="coin2"></div></div>
       </div>
     </div>
+    <div class="spegel" aria-hidden="true"></div>
   </div>
 
   <div class="lower-panels-wrap hide-in-present" id="lowerPanelsWrap">
     <div class="lower-panels-inner">
-    <div class="lower-panels" id="lowerPanels">
-    <div class="lower-panel" id="historyDock" style="display:none;">
-      <span class="hist-label">Senaste kast</span>
-      <div class="history" id="history"></div>
-    </div>
+      <div class="lower-panels" id="lowerPanels">
+        <div class="lower-panel" id="historyDock" style="display:none;">
+          <span class="hist-label">Senaste kast</span>
+          <div class="history" id="history"></div>
+        </div>
 
-    <div class="lower-panel" id="freqDock" style="display:none;">
-      <div class="freq-header">
-        <span class="freq-total" id="freqTotal">Totalt: 0 kast</span>
-        <button class="freq-reset" onclick="resetFrequencyManual()">Nollställ</button>
+        <div class="lower-panel" id="freqDock" style="display:none;">
+          <div class="freq-header">
+            <span class="freq-total" id="freqTotal">Totalt: 0 kast</span>
+            <button type="button" class="liten-knapp" onclick="resetFrequencyManual()">Nollställ</button>
+          </div>
+          <div class="batch-row" role="group" aria-label="Kasta många gånger">
+            <button type="button" class="liten-knapp" onclick="rollBatch(1)">1</button>
+            <button type="button" class="liten-knapp" onclick="rollBatch(10)">10</button>
+            <button type="button" class="liten-knapp" onclick="rollBatch(50)">50</button>
+            <button type="button" class="liten-knapp" onclick="rollBatch(100)">100</button>
+          </div>
+          <div class="freq-chart" id="freqChart"></div>
+        </div>
       </div>
-      <div class="batch-row">
-        <button class="batch-btn" onclick="rollBatch(1)">1</button>
-        <button class="batch-btn" onclick="rollBatch(10)">10</button>
-        <button class="batch-btn" onclick="rollBatch(50)">50</button>
-        <button class="batch-btn" onclick="rollBatch(100)">100</button>
-      </div>
-      <div class="freq-chart" id="freqChart"></div>
-    </div>
-    </div>
     </div>
   </div>
 </main>
 
+<footer class="pt-sidfot hide-in-present">
+  <img src="https://patricktegnefur.github.io/brand/logos/pt-logo-bla.png" alt=""> Skapad av Patrick Tegnefur
+</footer>
+
 <script>
+/* ── Ikoner (enkla linjeikoner i stället för emoji) ── */
+const IKON = {
+  installningar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>',
+  tarning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><g fill="currentColor" stroke="none"><circle cx="8.5" cy="8.5" r="1.6"/><circle cx="15.5" cy="15.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/></g></svg>',
+  slant: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/></svg>',
+  klocka: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  staplar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18M6.5 20v-8M11.5 20V5M16.5 20v-5"/></svg>',
+  oga: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  ogaAv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>'
+};
+document.querySelectorAll('[data-ikon]').forEach(el => { el.innerHTML = IKON[el.dataset.ikon]; });
+document.getElementById('presentBtn').innerHTML = IKON.oga;
+
 const FACES = [
   { cls: 'front',  rx:   0, ry:   0 },
   { cls: 'back',   rx:   0, ry: 180 },
@@ -749,16 +496,23 @@ function onSidesChange() {
   renderFrequencyChart();
 }
 let itemCount = 1;
+let coinMode = false;
+let suspenseOn = true;
+let soundOn = false;
 function isDual() { return itemCount === 2; }
-function isSuspense() { return document.getElementById('suspenseToggle').checked; }
-function isSoundOn() { return document.getElementById('soundToggle').checked; }
-function isCoinMode() { return document.getElementById('modeToggle').checked; }
+function isSuspense() { return suspenseOn; }
+function isSoundOn() { return soundOn; }
+function isCoinMode() { return coinMode; }
+function setPressed(id, on) { document.getElementById(id).setAttribute('aria-pressed', on ? 'true' : 'false'); }
+function setMode(coin) { coinMode = coin; updateMode(); saveSettings(); }
+function setSuspense(on) { suspenseOn = on; updateSpeedLabel(); saveSettings(); }
+function setSound(on) { soundOn = on; updateSoundLabel(); saveSettings(); }
 
 function updateRollBtnState() {
   const coin = isCoinMode();
   const dual = isDual();
   const btn = document.getElementById('rollBtn');
-  btn.textContent = coin ? '🪙' : '🎲';
+  btn.innerHTML = coin ? IKON.slant : IKON.tarning;
   btn.title = coin ? (dual ? 'Singla slantarna' : 'Singla slanten') : (dual ? 'Kasta tärningarna' : 'Kasta tärningen');
   btn.setAttribute('aria-label', btn.title);
 }
@@ -769,8 +523,9 @@ function updateMode() {
   document.getElementById('coinGroup').style.display = coin ? 'flex' : 'none';
   document.getElementById('sidesGroup').style.display = coin ? 'none' : 'flex';
   document.getElementById('countSegment').title = coin ? 'Antal mynt' : 'Antal tärningar';
-  document.getElementById('labelModeDice').classList.toggle('active', !coin);
-  document.getElementById('labelModeCoin').classList.toggle('active', coin);
+  document.getElementById('countSegment').setAttribute('aria-label', coin ? 'Antal mynt' : 'Antal tärningar');
+  setPressed('modeDice', !coin);
+  setPressed('modeCoin', coin);
   updateRollBtnState();
   resetFrequencyIfNeeded();
   renderFrequencyChart();
@@ -781,7 +536,7 @@ function updateMode() {
 function setCount(n) {
   itemCount = n;
   document.querySelectorAll('#countSegment .seg-btn').forEach(b => {
-    b.classList.toggle('active', parseInt(b.dataset.count, 10) === n);
+    b.setAttribute('aria-pressed', parseInt(b.dataset.count, 10) === n ? 'true' : 'false');
   });
   document.getElementById('scene2').classList.toggle('die-hidden', n !== 2);
   document.getElementById('coinScene2').classList.toggle('die-hidden', n !== 2);
@@ -790,17 +545,21 @@ function setCount(n) {
 }
 function updateSpeedLabel() {
   const on = isSuspense();
-  document.getElementById('labelSnabb').classList.toggle('active', !on);
-  document.getElementById('labelSpanning').classList.toggle('active', on);
+  setPressed('speedFast', !on);
+  setPressed('speedSlow', on);
 }
 function updateSoundLabel() {
   const on = isSoundOn();
-  document.getElementById('labelSoundOff').classList.toggle('active', !on);
-  document.getElementById('labelSoundOn').classList.toggle('active', on);
+  setPressed('soundOff', !on);
+  setPressed('soundOn', on);
 }
 function togglePresent() {
   const on = document.body.classList.toggle('present-mode');
-  document.getElementById('presentBtn').textContent = on ? '🙈' : '👁️';
+  const btn = document.getElementById('presentBtn');
+  btn.innerHTML = on ? IKON.ogaAv : IKON.oga;
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.title = on ? 'Visa verktygsraden' : 'Dölj verktygsraden';
+  btn.setAttribute('aria-label', btn.title);
 }
 
 /* Historik och frekvens dockas nu under scenen istället för att vara
@@ -815,14 +574,14 @@ function toggleHistoryDock() {
   const dock = document.getElementById('historyDock');
   const show = dock.style.display === 'none';
   dock.style.display = show ? 'flex' : 'none';
-  document.getElementById('historyToggleBtn').classList.toggle('active', show);
+  document.getElementById('historyToggleBtn').setAttribute('aria-pressed', show ? 'true' : 'false');
   updateLowerPanelsVisibility();
 }
 function toggleFreqDock() {
   const dock = document.getElementById('freqDock');
   const show = dock.style.display === 'none';
   dock.style.display = show ? 'flex' : 'none';
-  document.getElementById('freqToggleBtn').classList.toggle('active', show);
+  document.getElementById('freqToggleBtn').setAttribute('aria-pressed', show ? 'true' : 'false');
   updateLowerPanelsVisibility();
 }
 
@@ -839,14 +598,6 @@ document.addEventListener('keydown', function (e) {
   e.preventDefault();
   rollAllActive();
 });
-
-function toggleTheme() {
-  const html = document.documentElement;
-  const dark = html.getAttribute('data-theme') === 'dark';
-  html.setAttribute('data-theme', dark ? 'light' : 'dark');
-  document.getElementById('themeBtn').textContent = dark ? '☀️' : '🌙';
-  saveSettings();
-}
 
 /* ── Ljud: en kort, självgenererad rassel-effekt via Web Audio API
      (inga externa ljudfiler — filen är fortfarande helt självbärande). ── */
@@ -1122,7 +873,7 @@ function trimAndRenderHistory() {
     if (entry.type === 'combo') {
       return `<div class="hist-chip">${entry.labels.join('+')}</div>`;
     }
-    const color = entry.slot === 0 ? 'var(--die1-ink)' : 'var(--die2-ink)';
+    const color = entry.slot === 0 ? 'var(--t1-text)' : 'var(--t2-text)';
     return `<div class="hist-chip" style="color:${color}">${entry.label}</div>`;
   }).join('');
 }
@@ -1138,8 +889,7 @@ function saveSettings() {
       customSides: document.getElementById('customSides').value,
       count: itemCount,
       suspense: isSuspense(),
-      sound: isSoundOn(),
-      theme: document.documentElement.getAttribute('data-theme') || 'light'
+      sound: isSoundOn()
     }));
   } catch (e) { /* localStorage kan vara blockerad, t.ex. i vissa iframes */ }
 }
@@ -1152,17 +902,14 @@ function loadSettings() {
     if (data.customSides) document.getElementById('customSides').value = data.customSides;
     onSidesChange();
     if (data.count === 1 || data.count === 2) { setCount(data.count); }
-    if (typeof data.suspense === 'boolean') { document.getElementById('suspenseToggle').checked = data.suspense; updateSpeedLabel(); }
-    if (typeof data.sound === 'boolean') { document.getElementById('soundToggle').checked = data.sound; updateSoundLabel(); }
-    if (data.mode === 'coin') { document.getElementById('modeToggle').checked = true; updateMode(); }
-    if (data.theme === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      document.getElementById('themeBtn').textContent = '🌙';
-    }
+    if (typeof data.suspense === 'boolean') { suspenseOn = data.suspense; updateSpeedLabel(); }
+    if (typeof data.sound === 'boolean') { soundOn = data.sound; updateSoundLabel(); }
+    if (data.mode === 'coin') { coinMode = true; updateMode(); }
   } catch (e) { /* ogiltig eller saknad data — kör bara med standardvärden */ }
 }
 
 loadSettings();
+updateRollBtnState();
 renderFrequencyChart();
 </script>
 
